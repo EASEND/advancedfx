@@ -1,5 +1,6 @@
 #include "SchemaSystem.h"
 #include "Globals.h"
+#include "addresses.h"
 #include <winsock.h>
 
 ClientDllOffsets_t g_clientDllOffsets;
@@ -93,6 +94,7 @@ void initSchemaSystemOffsets()
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BaseEntity.m_iHealth, "client.dll", "C_BaseEntity", "m_iHealth");
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BaseEntity.m_hOwnerEntity, "client.dll", "C_BaseEntity", "m_hOwnerEntity");
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BaseEntity.m_iTeamNum, "client.dll", "C_BaseEntity", "m_iTeamNum");
+	bOk = bOk && getOffset(&g_clientDllOffsets.C_BaseEntity.m_bPredictable, "client.dll", "C_BaseEntity", "m_bPredictable");
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BaseModelEntity.m_Glow, "client.dll", "C_BaseModelEntity", "m_Glow");
 	bOk = bOk && getOffset(&g_clientDllOffsets.CGameSceneNode.m_pOwner, "client.dll", "CGameSceneNode", "m_pOwner");
 	bOk = bOk && getOffset(&g_clientDllOffsets.CGameSceneNode.m_pParent, "client.dll", "CGameSceneNode", "m_pParent");
@@ -107,6 +109,7 @@ void initSchemaSystemOffsets()
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BasePlayerPawn.m_pWeaponServices, "client.dll", "C_BasePlayerPawn", "m_pWeaponServices");
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BasePlayerPawn.m_pObserverServices, "client.dll", "C_BasePlayerPawn", "m_pObserverServices");
 	bOk = bOk && getOffset(&g_clientDllOffsets.C_BasePlayerPawn.m_pCameraServices, "client.dll", "C_BasePlayerPawn", "m_pCameraServices");
+	bOk = bOk && getOffset(&g_clientDllOffsets.C_CSPlayerPawn.m_bIsBuyMenuOpen, "client.dll", "C_CSPlayerPawn", "m_bIsBuyMenuOpen");
 	bOk = bOk && getOffset(&g_clientDllOffsets.CPlayer_WeaponServices.m_hActiveWeapon, "client.dll", "CPlayer_WeaponServices", "m_hActiveWeapon");
 	bOk = bOk && getOffset(&g_clientDllOffsets.CPlayer_CameraServices.m_hViewEntity, "client.dll", "CPlayer_CameraServices", "m_hViewEntity");
 	bOk = bOk && getOffset(&g_clientDllOffsets.CPlayer_ObserverServices.m_iObserverMode, "client.dll", "CPlayer_ObserverServices", "m_iObserverMode");
@@ -124,29 +127,9 @@ void initSchemaSystemOffsets()
 
 void HookSchemaSystem(HMODULE schemaSystemDll)
 {
+	SDK::CSchemaSystem* schemaSystem = (SDK::CSchemaSystem*)AFXADDR_GET(cs2_schemasystem_g_SchemaSystem);
 
-   // 18000d8a7 48  89  05       MOV        qword ptr [DAT_180076730 ],RAX
-   //           82  8e  06  00
-   // 18000d8ae 4c  8d  0d       LEA        R9,[s_schema_list_bindings_<substring>_1800548   = "schema_list_bindings <substri
-   //           0b  70  04  00
-   // 18000d8b5 33  c0           XOR        EAX ,EAX
-   // 18000d8b7 48  c7  05       MOV        qword ptr [DAT_18007675c ],0xc80000
-   //           9a  8e  06 
-   //           00  00  00 
-	size_t instructionAddr = getAddress(schemaSystemDll, "48 89 05 ?? ?? ?? ?? 4C 8D 0D ?? ?? ?? ?? 33 C0 48 C7 05");
-	if (0 == instructionAddr) {
-		ErrorBox(MkErrStr(__FILE__, __LINE__));	
-		return;
-	}
-
-	uintptr_t _SchemaSystemInterface = instructionAddr + *(int32_t*)(instructionAddr + 3) + 7;
-	SDK::CSchemaSystem* schemaSystem = (SDK::CSchemaSystem*)(_SchemaSystemInterface);
-
-	if (!schemaSystem)
-	{
-		ErrorBox(MkErrStr(__FILE__, __LINE__));
-		return;
-	}
+	if (!schemaSystem) return;
 
 	getOffsetsFromSchemaSystem(schemaSystem);
 

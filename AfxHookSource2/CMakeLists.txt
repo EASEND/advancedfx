@@ -238,6 +238,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 	DeathMsg.cpp
 	DeathMsg.h
 
+	Panorama.cpp
+	Panorama.h
+
     GameEvents.cpp
     GameEvents.h
 
@@ -263,6 +266,9 @@ target_sources(${PROJECT_NAME} PRIVATE
 
 	MirvFix.cpp
 	MirvFix.h
+
+	MirvPov.cpp
+	MirvPov.h
 
 	MirvTime.cpp
 	MirvTime.h

@@ -13,27 +13,6 @@ void ErrorBox() {
 	ErrorBox("Something went wrong.");
 }
 
-size_t getAddress(HMODULE dll, char const* pattern)
-{
-	Afx::BinUtils::ImageSectionsReader sections((HMODULE)dll);
-	Afx::BinUtils::MemRange textRange = sections.GetMemRange();
-	Afx::BinUtils::MemRange result = FindPatternString(textRange, pattern);
-	if (result.IsEmpty()) {
-		advancedfx::Warning("Could not find address for pattern: %s\n", pattern);
-		return 0;
-	} else {
-		return result.Start;
-	}
-};
-
-size_t getVTableFn(HMODULE dll, int index, const char* mangledClass) {
-	size_t out = 0;
-	if (void ** vtable = (void **)Afx::BinUtils::FindClassVtable(dll, mangledClass, 0, 0)) {
-		out = (size_t)vtable[index]; 
-	} 
-	return out;
-}
-
 // feel free to move it in more appropriate place
 namespace afxUtils {
 	std::string createTable(std::vector<std::vector<std::string>>& rows, char* delimiter, char* emptyRowDelimiter) {
@@ -77,22 +56,25 @@ namespace afxUtils {
 		return stream.str();
 	};
 
-	std::vector<std::string> splitString (std::string& str, std::string& delimiter)
+	std::vector<std::string> splitString (const std::string& str, const std::string& delimiter)
 	{
 		std::vector<std::string> result;
-		size_t pos = 0;
-		std::string token;
-
-		while ((pos = str.find(delimiter)) != std::string::npos) {
-			token = str.substr(0, pos);
-			result.push_back(token);
-			str.erase(0, pos + delimiter.length());
+		if (delimiter.empty()) {
+			result.push_back(str);
+			return result;
 		}
 
-		result.push_back(str);
+		size_t start = 0;
+		size_t end;
+		while ((end = str.find(delimiter, start)) != std::string::npos) {
+			result.emplace_back(str.substr(start, end - start));
+			start = end + delimiter.length();
+		}
+
+		result.emplace_back(str.substr(start));
 
 		return result;
-	};
+	}
 
 	std::string rgbaToHex(std::string str, std::string delim)
 	{
