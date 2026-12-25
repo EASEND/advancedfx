@@ -8,7 +8,7 @@ on:
     inputs:
       hlae_tag:
         description: "Official HLAE release to pack over (must match this branch's base)"
-        default: "v2.193.2"
+        default: "v2.194.0"
   push:
     branches: [shud-ar]
 
@@ -16,7 +16,7 @@ permissions:
   contents: write
 
 env:
-  HLAE_TAG: ${{ inputs.hlae_tag || 'v2.193.2' }}
+  HLAE_TAG: ${{ inputs.hlae_tag || 'v2.194.0' }}
 
 jobs:
   build:
