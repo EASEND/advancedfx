@@ -10,7 +10,7 @@ on:
         description: "Official HLAE release to pack over (must match this branch's base)"
         default: "v2.194.0"
   push:
-    branches: [shud-ar]
+    branches: [shud-ar, shud-ar-2194]
 
 permissions:
   contents: write
@@ -65,6 +65,7 @@ jobs:
           path: hlae-shud-ar-*.zip
 
       - name: Release
+        if: github.ref == 'refs/heads/shud-ar'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: shud-ar-${{ env.HLAE_TAG }}-${{ github.run_number }}
